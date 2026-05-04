@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Tutorial</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <h2>Aryan and Anurag's Expense Tracker</h2>
+  <div>
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="tutorial.html">Tutorial</a>
+    <a href="tracker.html">Tracker</a>
+    <button onclick="toggleTheme()">🌙</button>
+  </div>
+</nav>
+
+<section class="center">
+  <h1>How to Use Aryan and Anurag's Expense Tracker</h1>
+
+  <div class="tutorial-intro">
+    <h2>1. Why use expense tracker?</h2>
+    <p>Managing money can feel overwhelming—but it doesn’t have to. Tracking your expenses helps you:</p>
+    <ol>
+      <li><strong>Understand Your Spending Habits</strong><br>
+        See where your money goes. Identify patterns like "I spend too much on coffee" or "weekends are expensive."
+      </li>
+      <li><strong>Plan and Budget Better</strong><br>
+        Set realistic budgets for categories like food, transport, or custom(any catagory you want to put). Avoid overspending and make sure your money goes toward what really matters.
+      </li>
+      <li><strong>Save for Your Goals</strong><br>
+        Whether it’s a new gadget, a vacation, or building an emergency fund, tracking expenses shows how much you can save and helps you make smarter decisions.
+      </li>
+    </ol>
+  </div>
+
+  <div class="tutorial-intro">
+    <h2>2. Adding an Expense</h2>
+    <p>Follow these steps to add an expense:</p>
+    <ol>
+      <li>Click the <strong>tracker</strong> option from top right corner or click <strong>Start tracking</strong> button from home page.</li>
+      <li>Click the <strong>Amount</strong> button to add the money you have spent.</li>
+      <li>Fill in the <strong>Category</strong> to add the items you have spent your money on (you can use custom catagory to add the items of your own choice!) .</li>
+      <li>Fill in the <strong>Date</strong> to add the date of the expense (you can use the calendar icon to select any date you want) </li>
+      <li>Click <strong>Add</strong> to add your expense to the list.</li>
+    </ol>
+  </div>
+
+  <div class="tutorial-intro">
+    <h2>3. Searching and deciding budget</h2>
+    <p>You can also search and decide budget for spending:</p>
+    <ol>
+      <li>Click the <strong>Search</strong> to view specific expense ( the searching is case insensitive meaning, games and GAMES are treated as same names).</li>
+      <li>To set budget limit click <strong>Budget</strong> to set the limit, If you spent more than limit than it will alert you.</li>
+    </ol>
+  </div>
+
+    <div class="tutorial-intro">
+    <h2>4. Other key-features</h2>
+    <p>You can download your expense report, enter light mode or dark mode and clear all data:</p>
+    <ol>
+      <li>The <strong>Theme</strong> button is used to enter light/dark mode.</li>
+      <li>The <strong>Export</strong> button is used to download expense report.</li>
+      <li>The <strong>Clear</strong> button is used to clear all data</li>
+    </ol>
+  </div>
+
+  <div class="tutorial-intro">
+    <h2>5. Charts & Statistics</h2>
+    <p>Understand your spending visually:</p>
+    <ol>
+      <li><strong>Pie Chart:</strong> Shows spending by category.</li>
+      <li><strong>Bar Chart:</strong> Displays trends over time.</li>
+      <li><strong>Line Chart / Progress Chart:</strong> Tracks budgets or total expenses over time.</li>
+    </ol>
+  </div>
+
+</section>
+
+<script>
+let theme = localStorage.getItem("theme") || "dark";
+
+if(theme === "light") {
+  document.body.classList.add("light");
+}
+
+function toggleTheme() {
+  document.body.classList.toggle("light");
+  localStorage.setItem(
+    "theme",
+    document.body.classList.contains("light") ? "light" : "dark"
+  );
+}
+</script>
+
+</body>
+</html>

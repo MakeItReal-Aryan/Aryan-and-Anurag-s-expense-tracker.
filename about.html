@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>About</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <h2>Aryan and Anurag's Expense Tracker</h2>
+  <div>
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="tutorial.html">Tutorial</a>
+    <a href="tracker.html">Tracker</a>
+    <button onclick="toggleTheme()">🌙</button>
+  </div>
+</nav>
+
+<section class="center">
+  <h1>About This Project</h1>
+  <p>
+    Aryan and Anurag's Expense Tracker is a smart and intuitive system designed to help users manage their daily finances efficiently.
+    Built with HTML, CSS, and JavaScript, it provides insights into spending habits, budgeting, and expense trends through charts and statistics.
+  </p>
+
+  <div class="tutorial-intro">
+    <h2>Key Features</h2>
+    <ul>
+      <li>Add, edit, and delete expenses easily</li>
+      <li>Custom categories for personalized tracking</li>
+      <li>Visual charts: Pie, Bar, and Line charts for insights</li>
+      <li>Responsive design for mobile and desktop devices</li>
+    </ul>
+  </div>
+
+  <div class="tutorial-intro">
+    <h2>Project Made By</h2>
+    
+    <div class="team-member">
+      <h3>Aryan Chawla</h3>
+      <p>Roll No: 2511981051</p>
+      <p>Institute: Chitkara University, Baddi, Himachal Pradesh</p>
+    </div>
+
+    <div class="team-member">
+      <h3>Anurag Gupta</h3>
+      <p>Roll No: 2511981042</p>
+      <p>Institute: Chitkara University, Baddi, Himachal Pradesh</p>
+    </div>
+  </div>
+</section>
+
+<script>
+let theme = localStorage.getItem("theme") || "dark";
+
+if(theme === "light") {
+  document.body.classList.add("light");
+}
+
+function toggleTheme() {
+  document.body.classList.toggle("light");
+
+  localStorage.setItem(
+    "theme",
+    document.body.classList.contains("light") ? "light" : "dark"
+  );
+}
+</script>
+
+</body>
+</html>

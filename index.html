@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Home</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <h2>Aryan and Anurag's Expense Tracker</h2>
+  <div>
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="tutorial.html">Tutorial</a>
+    <a href="tracker.html">Tracker</a>
+    <button onclick="toggleTheme()">🌙</button>
+  </div>
+</nav>
+
+<section class="center">
+  <h1>💸 Take Control of Your Money</h1>
+  <p>Track, analyze, and improve your expenses easily.</p>
+
+  <a href="tracker.html">
+    <button class="main-btn">Start Tracking</button>
+  </a>
+
+  <a href="tutorial.html">
+    <button class="main-btn secondary-btn">Learn How to Track</button>
+  </a>
+</section>
+
+<script>
+let theme = localStorage.getItem("theme") || "dark";
+
+if(theme === "light") {
+  document.body.classList.add("light");
+}
+
+function toggleTheme() {
+  document.body.classList.toggle("light");
+
+  localStorage.setItem(
+    "theme",
+    document.body.classList.contains("light") ? "light" : "dark"
+  );
+}
+</script>
+</body>
+</html>

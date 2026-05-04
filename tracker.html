@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aryan and Anurag's Expense Tracker</title>
+
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+.container {
+  max-width:1100px;
+  margin:auto;
+  padding:20px;
+}
+
+.card {
+  background: var(--card);
+  border-radius:16px;
+  padding:15px;
+  margin-top:15px;
+  transition:0.3s;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+}
+
+.grid {
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px,1fr));
+  gap:15px;
+}
+
+.form {
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr auto;
+  gap:10px;
+}
+
+@media(max-width:700px){
+  .form { grid-template-columns:1fr 1fr; }
+}
+
+input, select {
+  padding:10px;
+  border-radius:10px;
+  border:none;
+}
+
+button {
+  padding:10px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+.list {
+  max-height:250px;
+  overflow:auto;
+}
+
+.item {
+  display:flex;
+  justify-content:space-between;
+  padding:10px;
+  margin:5px 0;
+  border-radius:10px;
+  background:rgba(255,255,255,0.05);
+}
+
+.stats {
+  display:grid;
+  grid-template-columns: repeat(auto-fit,minmax(200px,1fr));
+  gap:15px;
+  text-align:center;
+}
+
+.warn { color:red; }
+
+#customCategory { display:none; }
+</style>
+</head>
+
+<body>
+
+<nav>
+  <h2>💸 Aryan and Anurag's Expense Tracker</h2>
+  <div>
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="tutorial.html">Tutorial</a>
+    <a href="tracker.html">Tracker</a>
+    <button onclick="toggleTheme()">🌙</button>
+  </div>
+</nav>
+
+<div class="container">
+
+<div class="card">
+<div class="grid">
+<button onclick="toggleTheme()">🌙 Theme</button>
+<button onclick="exportCSV()">⬇ Export</button>
+<button onclick="clearAll()">🧹 Clear</button>
+</div>
+</div>
+
+<div class="card form">
+<input id="amount" type="number" placeholder="Amount">
+
+<select id="category" onchange="handleCategory()">
+<option>Food</option>
+<option>Travel</option>
+<option>Bills</option>
+<option>Shopping</option>
+<option value="custom">Custom</option>
+</select>
+
+<input id="customCategory" placeholder="Custom category">
+
+<input id="date" type="date">
+
+<button onclick="addExpense()">Add</button>
+</div>
+
+<div class="card grid">
+<input id="search" placeholder="🔍 Search..." oninput="render()">
+<input id="budget" type="number" placeholder="💰 Budget" oninput="render()">
+</div>
+
+<div class="card stats">
+<div>
+<h2>₹<span id="total">0</span></h2>
+<p>Total</p>
+</div>
+
+<div>
+<h2>₹<span id="month">0</span></h2>
+<p>This Month</p>
+</div>
+</div>
+
+<div class="card">
+<h3 id="insight"></h3>
+<h4 id="warning" class="warn"></h4>
+</div>
+
+<div class="card list" id="list"></div>
+
+<div class="card">
+<canvas id="pie"></canvas>
+<canvas id="bar"></canvas>
+</div>
+
+</div>
+
+<script>
+
+let expenses = JSON.parse(localStorage.getItem("exp")) || [];
+
+
+let theme = localStorage.getItem("theme") || "dark";
+if(theme === "light") document.body.classList.add("light");
+
+
+expenses = expenses.filter(e => e.category && e.amount && e.date);
+
+
+function save() {
+  localStorage.setItem("exp", JSON.stringify(expenses));
+  localStorage.setItem(
+    "theme",
+    document.body.classList.contains("light") ? "light" : "dark"
+  );
+}
+
+function toggleTheme() {
+  document.body.classList.toggle("light");
+  save();
+}
+
+
+function handleCategory() {
+  let cat = document.getElementById("category").value;
+  document.getElementById("customCategory").style.display =
+    cat === "custom" ? "block" : "none";
+}
+
+
+function addExpense() {
+  let amount = +document.getElementById("amount").value;
+  let categoryVal = document.getElementById("category").value;
+  let custom = document.getElementById("customCategory").value;
+  let date = document.getElementById("date").value;
+
+  if (!amount || !date) return alert("Fill all fields");
+
+  if(categoryVal === "custom") {
+    if(!custom.trim()) return alert("Enter category");
+    categoryVal = custom.trim();
+  }
+
+  expenses.push({ amount, category: categoryVal, date });
+  save();
+  render();
+
+  document.getElementById("amount").value = "";
+  document.getElementById("date").value = "";
+  document.getElementById("customCategory").value = "";
+}
+
+
+function del(i) {
+  expenses.splice(i,1);
+  save();
+  render();
+}
+
+
+function clearAll() {
+  if(!confirm("Delete all?")) return;
+  expenses=[];
+  save();
+  render();
+}
+
+
+function exportCSV() {
+  let csv="Amount,Category,Date\n";
+  expenses.forEach(e=>{
+    csv+=`${e.amount},${e.category},${e.date}\n`;
+  });
+
+  let blob=new Blob([csv]);
+  let a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="expenses.csv";
+  a.click();
+}
+
+
+function render() {
+  let search = document.getElementById("search").value.toLowerCase();
+  let list = document.getElementById("list");
+
+  list.innerHTML="";
+  let totalAmount=0;
+
+  let filtered=expenses.filter(e=>
+    e.category.toLowerCase().includes(search)
+  );
+
+  filtered.forEach((e,i)=>{
+    totalAmount+=e.amount;
+
+    list.innerHTML+=`
+      <div class="item">
+        ₹${e.amount} - ${e.category} (${e.date})
+        <button onclick="del(${i})">X</button>
+      </div>
+    `;
+  });
+
+  document.getElementById("total").innerText = totalAmount;
+
+  renderMonth();
+  insight();
+  checkBudget();
+  charts();
+}
+
+
+function renderMonth() {
+  let now=new Date();
+  let m=now.getMonth();
+  let y=now.getFullYear();
+
+  let sum=expenses.filter(e=>{
+    let d=new Date(e.date);
+    return d.getMonth()==m && d.getFullYear()==y;
+  }).reduce((a,b)=>a+b.amount,0);
+
+  document.getElementById("month").innerText=sum;
+}
+
+
+function insight() {
+  let map={};
+
+  expenses.forEach(e=>{
+    map[e.category]=(map[e.category]||0)+e.amount;
+  });
+
+  let top=Object.entries(map).sort((a,b)=>b[1]-a[1])[0];
+
+  document.getElementById("insight").innerText =
+    top ? `💡 Most spent on ${top[0]} (₹${top[1]})`
+        : "No expenses yet";
+}
+
+
+function checkBudget() {
+  let budgetVal=+document.getElementById("budget").value;
+  let monthVal=+document.getElementById("month").innerText;
+
+  document.getElementById("warning").innerText =
+    budgetVal && monthVal > budgetVal
+    ? "⚠ Budget exceeded!"
+    : "";
+}
+
+
+let pieChart, barChart;
+
+function charts() {
+  let map={};
+
+  expenses.forEach(e=>{
+    map[e.category]=(map[e.category]||0)+e.amount;
+  });
+
+  let labels=Object.keys(map);
+  let data=Object.values(map);
+
+  if(pieChart) pieChart.destroy();
+  if(barChart) barChart.destroy();
+
+  pieChart=new Chart(pie,{
+    type:'pie',
+    data:{labels,datasets:[{data}]}
+  });
+
+  barChart=new Chart(bar,{
+    type:'bar',
+    data:{labels,datasets:[{data}]}
+  });
+}
+
+render();
+</script>
+
+</body>
+</html>
